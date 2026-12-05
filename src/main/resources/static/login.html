@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth">
+  <section class="auth-hero">
+    <div class="brand">Chat<b>bot</b></div>
+    <div class="demo" aria-hidden="true">
+      <div class="u">VLAN kya hota hai, simple me samjhao</div>
+      <div class="a">VLAN ek switch ko kai chhote networks me baant deta hai. Same switch, alag <code>VLAN 10</code> aur <code>VLAN 20</code>, aur dono ek dusre ka traffic nahi dekh sakte.</div>
+    </div>
+    <p class="hero-note">Your chats are saved to your account, so you can pick up where you left off.</p>
+  </section>
+
+  <section class="auth-pane">
+    <div class="auth-card">
+      <h1 id="title">Log in</h1>
+      <p class="sub" id="sub">Welcome back. Enter your details to continue.</p>
+      <form id="form" novalidate>
+        <label class="field"><span>Username</span>
+          <input id="username" name="username" autocomplete="username" required>
+        </label>
+        <label class="field"><span>Password</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="msg-error" id="error" role="alert"></p>
+        <button class="btn block" id="submit" type="submit">Log in</button>
+      </form>
+      <p class="switch"><span id="switchText">New here?</span> <button class="link" id="switchBtn" type="button">Create an account</button></p>
+    </div>
+  </section>
+</div>
+
+<script>
+let mode = 'login';
+const $ = id => document.getElementById(id);
+const err = m => { $('error').textContent = m || ''; };
+
+function setMode(m){
+  mode = m; err('');
+  const login = m === 'login';
+  $('title').textContent = login ? 'Log in' : 'Create account';
+  $('sub').textContent = login ? 'Welcome back. Enter your details to continue.' : 'Pick a username and a password of at least 6 characters.';
+  $('submit').textContent = login ? 'Log in' : 'Create account';
+  $('switchText').textContent = login ? 'New here?' : 'Already have an account?';
+  $('switchBtn').textContent = login ? 'Create an account' : 'Log in';
+  $('password').autocomplete = login ? 'current-password' : 'new-password';
+  document.title = (login ? 'Log in' : 'Create account') + ' · Chatbot';
+}
+$('switchBtn').onclick = () => setMode(mode === 'login' ? 'register' : 'login');
+
+async function doLogin(u, p){
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({username: u, password: p})
+  });
+  if (!res.ok) {
+    let m = 'Login failed. Check your username and password.';
+    try { m = (await res.json()).message || m; } catch(e) {}
+    throw new Error(m);
+  }
+}
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); err('');
+  const u = $('username').value.trim(), p = $('password').value;
+  if (!u || !p) { err('Enter a username and a password.'); return; }
+  $('submit').disabled = true;
+  try {
+    if (mode === 'register') {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username: u, password: p})
+      });
+      if (!res.ok) {
+        let m = 'Could not create the account.';
+        try { m = (await res.json()).message || m; } catch(e) {}
+        throw new Error(m);
+      }
+    }
+    await doLogin(u, p);
+    location.href = '/';
+  } catch (ex) {
+    err(ex.message);
+    $('submit').disabled = false;
+  }
+});
+</script>
+</body>
+</html>

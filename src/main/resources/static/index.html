@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="side-head">
+      <div class="brand">Chat<b>bot</b></div>
+      <button class="btn new" id="newChat" type="button">New chat</button>
+    </div>
+    <nav class="chats" id="chatList" aria-label="Your chats"></nav>
+    <div class="side-foot">
+      <span class="who" id="who"></span>
+      <button class="link" id="logout" type="button">Log out</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="top">
+      <button class="menu" id="menu" type="button" aria-label="Open chat list">Chats</button>
+      <strong id="topTitle">Chatbot</strong>
+    </div>
+    <div class="thread" id="thread"><div class="thread-in" id="threadIn"></div></div>
+    <div class="composer">
+      <div class="composer-in">
+        <textarea id="input" rows="1" placeholder="Type your message" maxlength="4000" aria-label="Message"></textarea>
+        <button class="btn send" id="send" type="button">Send</button>
+      </div>
+      <div class="hint">Enter to send, Shift+Enter for a new line</div>
+    </div>
+  </main>
+</div>
+<script src="/js/app.js"></script>
+</body>
+</html>
